@@ -1,3 +1,3 @@
 # AI Agent
 
-A Python AI agent built from scratch with tool calling, memory, and a simple UI. (Work in progess) 
+A Python AI agent built from scratch with tool calling, memory, and a simple UI. (Work in Progess) 
