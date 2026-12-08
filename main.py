@@ -24,9 +24,9 @@ SYSTEM_PROMPT="You are a helpful assisstant. Answer in simple English, in at mos
 print("Chat started. Type 'quit' or 'exit' to stop.")
 
 while True:
-    user_input=input("You: ").strip()
+    user_input=input("Raj: ").strip()
 
-    if user_input.lower() in ("quit", "exit"):
+    if user_input.lower() in ("quit", "exit", "bye"):
         print("goodbye!")
         break
 
