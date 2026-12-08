@@ -29,7 +29,7 @@ The fix: my problem keeps all messages in a list and sends the whole list every 
 I keep only the last 20 messages so the list does not grow forever.
 
 Day 6: Tool calling and cleaner code
-I split one big file into smaller files
+I split one big file into smaller files.
 I learned how tool calling works
 
 How tool calling works
