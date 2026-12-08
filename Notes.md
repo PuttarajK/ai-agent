@@ -48,6 +48,10 @@ llm.py -> Talks to Gemini
 tools.py -> Tool functions like get_time
 main.py -> Runs the chat
 
+What I saw when I ran tool_test.py
+The model asked to call: get_time
+The arguments were: {}
+
 Mistakes I made and what I learned
 
 GitHub rejected my push. My real email was in the commits. I fixed it with GitHub's noreply email.
