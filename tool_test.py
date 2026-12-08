@@ -21,5 +21,3 @@ if response.function_calls:
         print("With arguments:",call.args)
     else:
         print("No tool requested. Text reply:", response.text)
-
-        """jvygbcbhbh"""
