@@ -19,17 +19,30 @@ client=genai.Client(api_key=API_KEY)
 
 # 5. Send one question and print the answer
 
-SYSTEM_PROMPT="You are a strict teacher. Answer in one sentence."
+SYSTEM_PROMPT="You are a helpful assisstant. Answer in simple English, in at most 3 sentences."
 
-try:
-    response=client.models.generate_content(
-        model=MODEL,
-        contents="Explain what an API is.",
-        config=types.GenerateContentConfig(
-            system_instruction=SYSTEM_PROMPT,
-        ),
-    )
-    print(response.text)
-except Exception as error:
-    print("Something went wrong while calling the model.")
-    print("Details:", error)
+print("Chat started. Type 'quit' or 'exit' to stop.")
+
+while True:
+    user_input=input("You: ").strip()
+
+    if user_input.lower() in ("quit", "exit"):
+        print("goodbye!")
+        break
+
+    if not user_input:
+        continue
+
+    try:
+        response=client.models.generate_content(
+            model=MODEL,
+            contents=user_input,
+            config=types.GenerateContentConfig(
+                system_instruction=SYSTEM_PROMPT,
+            ),
+        )
+        print("AI:",response.text)
+        
+    except Exception as error:
+        print("Something went wrong while calling the model.")
+        print("Details:", error)
