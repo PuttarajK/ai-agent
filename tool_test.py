@@ -20,4 +20,4 @@ if response.function_calls:
         print("Model wants to call:",call.name)
         print("With arguments:",call.args)
     else:
-        print("No tool requested. text reply:", response.text)
+        print("No tool requested. Text reply:", response.text)
