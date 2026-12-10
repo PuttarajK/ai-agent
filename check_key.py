@@ -8,3 +8,5 @@ if key:
     print("key loaded")
 else:
     print("key missing - check your .env file")
+
+    
