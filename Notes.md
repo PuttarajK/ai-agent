@@ -61,3 +61,8 @@ GitHub rejected my push. My real email was in the commits. I fixed it with GitHu
 Questions I still have
 What if a tool fails in the middle of a task.
 How many messages can I send before I hit the free limit?
+
+## Docstring experiment (Day 10)
+- With the good docstring, "What is 1234 * 5678" asked for: calculator
+- With "Does stuff.", It asked for: calculator {'expression': '1234 * 5678'}
+- What I learned: the model picks tools from the name, the function name, description and the parameters, so a   clear description is also a part of the tool.

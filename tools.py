@@ -44,7 +44,7 @@ def get_time() -> str:
     return datetime.now().strtime("%Y-%m-%D %H:%M:%S")
 
 def calculator(expression: str) -> str:
-    """Calculates a math expression such as '12*(3+4)'. Supports + - * / and **."""
+    """Calculates a math expression such as '12 * ( 3 + 4 )'. Supports + - * / and **."""
     try:
         tree = ast.parse(expression, mode="eval")
         return str(_eval_node(tree.body))
@@ -88,3 +88,9 @@ def web_search(query: str, max_results: int = 5) -> str:
     for item in results:
         lines.append(f"{item['title']}\n{item['href']}\n{item['body']}")
     return "\n\n".join(lines)
+
+# Every tool the model may use
+TOOL_LIST = [get_time, calculator, read_file, write_file, web_search]
+
+# Name -> function, so my code can find a tool the model asks for
+TOOL_REGISTRY = {func.__name__: func for func in TOOL_LIST}
