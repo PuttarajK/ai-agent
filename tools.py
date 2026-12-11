@@ -3,6 +3,7 @@ import ast
 import operator
 from datetime import datetime
 from pathlib import Path
+from ddgs import DDGS
 
 # Files are only allowed inside this folder
 WORKSPACE = Path(__file__).parent / "workspace"
@@ -70,3 +71,20 @@ def write_file(filename: str, content: str) -> str:
         return f"Saved {len(content)} characters to {filename}"
     except Exception as error:
         return f"Error: {error}"
+
+
+def web_search(query: str, max_results: int = 5) -> str:
+    """Searches the web ande returns with title, link and summary. Use for currect facts or news."""
+    try:
+        max_results = min(max_results, 5)
+        results = DDGS().text(query, max_results=max_results)
+    except Exception as error:
+        return f"Error: web search failed: {error}"
+
+    if not results:
+        return "No results found."
+
+    lines = []
+    for item in results:
+        lines.append(f"{item['title']}\n{item['href']}\n{item['body']}")
+    return "\n\n".join(lines)
