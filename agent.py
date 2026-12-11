@@ -1,6 +1,7 @@
 # The agent loop: model asks for tools, my code runs them, repeat
 from google.genai import types
 
+import time
 import config
 from llm import client
 from tools import TOOL_LIST, TOOL_REGISTRY
@@ -12,8 +13,16 @@ AGENT_SETTINGS = types.GenerateContentConfig(
 )
 
 def run_tool(name, args):
-    """Run one tool and return its result as text."""
-    return str(TOOL_REGISTRY[name](**(args or {})))
+    """Run one tool. Errors become text so the model can react."""
+    func = TOOL_REGISTRY.get(name)
+    if func is None:
+        return f"Error: unknown tool '{name}'."
+    try:
+        return str(func(**(args or {})))
+    except TypeError as error:
+        return f"Error: wrong arguments for  {name}: {error}"
+    except Exception as error:
+        return f"Error: {name} failed: {error}"
 
 def trim_history(history, limit):
     """Keep recent messages, starting from a plain user message."""
@@ -26,12 +35,26 @@ def trim_history(history, limit):
         history = history[1:]
     return history
 
+def call_model(history):
+    """Call Gemini, retrying a couple of times if the server is busy."""
+    for attempt in range(3):
+        try:
+            return client.models.generate_content(
+                model=config.MODEL, contents=history, config=AGENT_SETTINGS
+            )
+        except Exception as error:
+            busy = "429" in str(error) or "503" in str(error)
+            if busy and attempt < 2:
+                wait = 5 * (attempt + 1)
+                print(f"    [retry] server busy, waiting {wait}s")
+                time.sleep(wait)
+            else:
+                raise
+
 def run_agent(history):
     """Work on the latest user message. Returns the final answer text."""
     for step in range(1, config.MAX_STEPS + 1):
-        response = client.models.generate_content(
-            model=config.MODEL, contents=history, config=AGENT_SETTINGS
-        )
+        response = call_model(history)
         if not response.candidates:
             return "The model returned no answer."
 
