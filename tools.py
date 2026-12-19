@@ -41,7 +41,7 @@ def _safe_path(filename: str) -> Path:
 
 def get_time() -> str:
     """Returns the current local date and time as text."""
-    return datetime.now().strtime("%Y-%m-%D %H:%M:%S")
+    return datetime.now().strftime("%Y-%m-%D %H:%M:%S")
 
 def calculator(expression: str) -> str:
     """Calculates a math expression such as '12 * ( 3 + 4 )'. Supports + - * / and **."""

@@ -68,6 +68,7 @@ def run_agent(history):
         for call in response.function_calls:
             print(f"  [step {step}] tool: {call.name} {dict(call.args or {})}")
             result =run_tool(call.name, call.args)
+            print("     result:", str(result)[:150])
             result_parts.append(
                 types.Part.from_function_response(
                     name=call.name, response={"result": result}

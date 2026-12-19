@@ -37,8 +37,6 @@ Day 6: Tool calling and cleaner code
 - With "Does stuff.", It asked for: calculator {'expression': '1234 * 5678'}
 - What I learned: the model picks tools from the name, the function name, description and the parameters, so a   clear description is also a part of the tool.
 
-## agent.py (Day 11)
-
 How tool calling works
 The AI model cannot run code. It can only write text. So tools work like this:
 1.I write a normal Python function, like get_time().
@@ -47,6 +45,20 @@ The AI model cannot run code. It can only write text. So tools work like this:
 4.The model cannot know the time, so it asks me: "Please call get_time."
 5.My code runs the function and gets the real time.
 6.I send the result back, and the model writes the final answer.
+
+Test Cases
+1.What is 25% of 840, and save the answer to math.txt. | Tool used: calculator | Yes, it Worked with no errors. |
+
+2.Search for today's top technology news and save 3 headlines to news.txt | Tool used: web_search for Tech News, again web_search for TechCrunch and write_file to save the headlines into news.txt file. | Yes, it worked with no errors. |
+
+3.Read news.txt and tell me the second headline. | Tool used: read_file to read read the news.txt file and came up with the result. | Yes, it worked with no errors |
+
+4.Write a file called todo.txt with 3 study tasks, then read it back to me. | Tools used: write_file to create todo.txt file and mention study tasks into it, and read_file to read content in that file. | Yes, it worked with no errors. |
+
+5.What time is it and what is 99 * 99? | Tools used: get_time to extract present date and time. | Problems: Something went wrong while running the agent. Details: [Errno 11001] getaddrinfo failed, and [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1082) | Fix: By providing the proper internet access to laptop. | Yes, then it worked. |
+
+6.Tell me a joke. | No tool is used. | Joke: Why don't scientists trust atoms? |
+
 
 Why I split my code into files
 Everything was in main.py and it was getting messy.
@@ -69,6 +81,3 @@ Questions I still have
 What if a tool fails in the middle of a task.
 How many messages can I send before I hit the free limit?
 
-
-
-- 
