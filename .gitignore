@@ -3,3 +3,6 @@ venv/
 __pycache__/
 *.pyc
 workspace/
+agent.db
+agent.log
+.pytest_cache/
