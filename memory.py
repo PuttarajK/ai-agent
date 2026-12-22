@@ -28,7 +28,7 @@ CREATE TABLE IF NOT EXISTS notes (
     created_at TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS facts (
-    id INTERGER PRIMARY KEY AUTOINCREMENT,
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
     text TEXT NOT NULL,
     created_at TEXT NOT NULL
 );
@@ -64,3 +64,43 @@ def list_sessions():
     conn.close()
     return [dict(row) for row in rows]
 
+def rename_session(session_id, title):
+    """Charge a chat's title."""
+    conn = _connect()
+    conn.execute("UPDATE sessions SET title = ? WHERE id = ?", (title, session_id))
+    conn.commit()
+    conn.close()
+
+def save_message(session_id, content):
+    """Save one message (a types.Content object) to the database."""
+    conn = _connect()
+    conn.execute(
+        "INSERT INTO messages (session_id, role, content_json, created_at)"
+        "VALUES (?, ?, ?, ?)",
+        (
+            session_id,
+            content.role or "model",
+            content.model_dump_json(exclude_none = True),
+            _now(),
+        ),
+    )
+    conn.commit()
+    conn.close()
+
+def load_messages(session_id, limit=None):
+        """Load a chat's messages in order. With limit, load only the latest ones."""
+        conn = _connect()
+        if limit:
+            rows = conn.execute(
+                "SELECT content_json FROM messages WHERE session_id = ?"
+                "ORDER BY id DESC LIMIT ?",
+                (session_id, limit),
+            ).fetchall()
+            rows.reverse()
+        else:
+            rows = conn.execute(
+                "SELECT content_json FROM messages WHERE session_id = ? ORDER BY id",
+                (session_id,),
+            ).fetchall()
+        conn.close()
+        return [types.Content.model_validate_json(row["content_json"]) for row in rows]

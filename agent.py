@@ -24,16 +24,17 @@ def run_tool(name, args):
     except Exception as error:
         return f"Error: {name} failed: {error}"
 
+def is_user_text(content):
+    """True for a normal user message (not a tool result)."""
+    return bool(content.role == "user" and content.parts and content.parts[0].text)
+
 def trim_history(history, limit):
-    """Keep recent messages, starting from a plain user message."""
-    if len(history) <= limit:
-        return history
-    hidtory = history[-limit:]
-    while history and not (
-        history[0].role == "user" and history[0].parts and history[0].parts[0].text
-    ):
+    """Keep recent messages, always starting from a normal user message."""
+    history = history[-limit:]
+    while history and not is_user_text(history[0]):
         history = history[1:]
     return history
+
 
 def call_model(history):
     """Call Gemini, retrying a couple of times if the server is busy."""
