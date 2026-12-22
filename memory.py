@@ -88,19 +88,19 @@ def save_message(session_id, content):
     conn.close()
 
 def load_messages(session_id, limit=None):
-        """Load a chat's messages in order. With limit, load only the latest ones."""
-        conn = _connect()
-        if limit:
-            rows = conn.execute(
-                "SELECT content_json FROM messages WHERE session_id = ?"
-                "ORDER BY id DESC LIMIT ?",
-                (session_id, limit),
-            ).fetchall()
-            rows.reverse()
-        else:
-            rows = conn.execute(
-                "SELECT content_json FROM messages WHERE session_id = ? ORDER BY id",
-                (session_id,),
-            ).fetchall()
-        conn.close()
-        return [types.Content.model_validate_json(row["content_json"]) for row in rows]
+    """Load a chat's messages in order. With limit, load only the latest ones."""
+    conn = _connect()
+    if limit:
+        rows = conn.execute(
+            "SELECT content_json FROM messages WHERE session_id = ?"
+            "ORDER BY id DESC LIMIT ?",
+            (session_id, limit),
+        ).fetchall()
+        rows.reverse()
+    else:
+        rows = conn.execute(
+            "SELECT content_json FROM messages WHERE session_id = ? ORDER BY id",
+            (session_id,),
+        ).fetchall()
+    conn.close()
+    return [types.Content.model_validate_json(row["content_json"]) for row in rows]
