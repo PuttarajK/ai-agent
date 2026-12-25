@@ -17,5 +17,6 @@ SYSTEM_PROMPT = (
     "When you have enough information, give a short, clear answer in simple English."
 )
 PLANNING = True
+MAX_CALLS_PER_STEP = 4
 if not API_KEY:
     raise SystemExit("API key missing. Check your .env file.")
