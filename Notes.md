@@ -59,7 +59,6 @@ Test Cases
 
 6.Tell me a joke. | No tool is used. | Joke: Why don't scientists trust atoms? |
 
-
 Why I split my code into files
 Everything was in main.py and it was getting messy.
 config.py -> Settings: API key, model name, message limit
