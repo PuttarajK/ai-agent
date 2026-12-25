@@ -104,3 +104,19 @@ def load_messages(session_id, limit=None):
         ).fetchall()
     conn.close()
     return [types.Content.model_validate_json(row["content_json"]) for row in rows]
+
+def add_note(text):
+    """Save a note."""
+    conn = _connect()
+    conn.execute("INSERT INTO notes (text, created_at) VALUES (?, ?)", (text, _now()))
+    conn.commit()
+    conn.close()
+
+def list_notes(limit=20):
+    """The newest notes first."""
+    conn = _connect()
+    rows = conn.execute(
+        "SELECT id, text, created_at FROM notes ORDER BY id DESC LIMIT ?", (limit,)
+    ).fetchall()
+    conn.close()
+    return [dict(row) for row in rows]

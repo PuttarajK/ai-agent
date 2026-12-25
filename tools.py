@@ -1,6 +1,12 @@
 # Tool functions the model can ask my code to run
 import ast
 import operator
+import json
+import urllib.parse
+import urllib.request
+
+import memory
+
 from datetime import datetime
 from pathlib import Path
 from ddgs import DDGS
@@ -89,8 +95,57 @@ def web_search(query: str, max_results: int = 5) -> str:
         lines.append(f"{item['title']}\n{item['href']}\n{item['body']}")
     return "\n\n".join(lines)
 
+def _get_json(url):
+    """Download a web address and read the JSON reply."""
+    with urllib.request.urlopen(url, timeout=10) as response:
+        return json.loads(response.read().decode("utf-8"))
+
+def get_weather(city: str) -> str:
+    """Gets the current weather for a city name such as 'MUMBAI' or 'London'."""
+    try:
+        geo = _get_json(
+            "https://geocoding-api.open-meteo.com/v1/search?name="
+            + urllib.parse.quote(city)
+            + "&count=1"
+        )
+        if not geo.get("results"):
+            return f"Error: city '{city}' was not found"
+        place = geo["results"][0]
+        weather = _get_json(
+            "https://api.open-meteo.com/v1/forecast"
+            f"?latitude={place['latitude']}&longitude={place['longitude']}"
+            "&current=temperature_2m,relative_humidity_2m,wind_speed_10m"
+        )
+        now = weather["current"]
+        return (
+            f"{place['name']}, {place.get('country', '')}: "
+            f"{now['temperature_2m']} C, humidity {now['relative_humidity_2m']}%, "
+            f"wind {now['wind_speed_10m']} km/h"
+        )
+    except Exception as error:
+        return f"Error: could not get the weather: {error}"
+
+def add_note(text: str) -> str:
+    """Saves a short note for the user, such as a reminder or an idea."""
+    text = text.strip()
+    if not text or len(text) > 500:
+        return "Error: a note must be 1 to 500 characters"
+    memory.add_note(text)
+    return "Note saved."
+
+def list_notes() -> str:
+    """Lists the user's saved notes, newest first."""
+    notes = memory.list_notes()
+    if not notes:
+        return "You have no notes yet."
+    return "\n".join(f"{n['id']}. {n['text']} ({n['created_at']})" for n in notes)
+
+
 # Every tool the model may use
-TOOL_LIST = [get_time, calculator, read_file, write_file, web_search]
+TOOL_LIST = [
+    get_time, calculator, read_file, write_file, web_search,
+    get_weather, add_note, list_notes,
+    ]
 
 # Name -> function, so my code can find a tool the model asks for
 TOOL_REGISTRY = {func.__name__: func for func in TOOL_LIST}
