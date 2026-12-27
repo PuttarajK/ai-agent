@@ -80,3 +80,66 @@ Questions I still have
 What if a tool fails in the middle of a task.
 How many messages can I send before I hit the free limit?
 
+
+## Week 3: Memory, planning and logging (Days 15 to 21)
+
+### What I built this week
+
+- Day 15: SQLite database (agent.db) with tables for sessions, messages, notes and facts
+- Day 16: Saved every message and continued old chats after a restart
+- Day 17: A planning step: the agent writes a short plan before using tools
+- Day 18: Loggingg to 'agent.log' with timestamps
+- Day 19: Two new tool: weather and notes
+- Day 20: Long-term facts and summaries o f long chats
+- Day 21: Full restart test, cleanup and docs
+
+### What I learned
+
+** SQLite and SQL **
+- SQlite stores data in one file and comes with Python, so no sserver is needed.
+- A primary key gives every row a unique id. 'AUTOINCREMENT' fills it in automatically.
+- 'SELECT', 'WHERE', "ORDER BY', 'LIMIT' and 'COUNT' read data. 'INSERT' adds a row and 'UPDATE' changes one.
+- Always use '?' placeholders. Joining text into SQL allows SQL injection.
+- 'commit()' saves changes to disk.
+
+** Saving memory **
+- Messages are saved as JSON text and e=rebuilt into objects when loaded.
+- I save messages only after a turn works, so the database never holds half-finished turns.
+- I take a checkpoint ('len(history)') before each turn. If it fails, I delete everything after the checkpoint.
+-  History must start with a normal user message. Cutting it in the middle of a tool call makes the API reject the request.
+
+** Planning **
+- The agent asks the model for a short numbered plan, or 'NO PLAN' for simple questions like "Hello".
+- The plan goes into the system instruction for that turn only, so the saved chat stays clean.
+- Cost: one extra model call per request.
+- A good plan can still fail if a tool fails. Planning and tool reliability are seperate problems.
+
+** Logging **
+- 'print' disappears when the terminal closes. A log file keeps timestamps and stays on disk.
+- Levels: INFO is normal, WARNING is odd, ERROR is a failure.
+- The log rotates, so it can't grow forever. I never log the API key.
+
+** Three kinds of memory **
+- History: the recent chat.
+- Facts: lasting things about me, saved in the database and loaded into every new chat.
+- Summaries: old messages replaced by a short recap, to keep chats short.
+- Safety rule: the agent must never save text from a web page as a fact, because bad text could poison future chats.
+
+### What my tests showed
+
+TEST                                                |RESULT
+Closed the program, reopened it, continued the chat |Worked: it remembered my name and earlier messages.
+New chat, asked "What do you know about me?"        |Refused: it knew my name, that I am a BCA student, and my Python developer goal.
+Asked the agent to read agent.log                   |Refused: the file is outside the workspace folder, so the sandbox works.
+Get-Content agent.log -Tail 30                      |The log shows users, plans, tool calls, results and final answers
+
+### Things I noticed
+
+- The agent can't read its own log or my '.env' files. That is good for safety, and I read the log myself with 'Get-Content agent.log -Tail 30'.
+- Free tools such as search and the free API tier can be slow or limited, so error handling really matters.
+
+### Questions I still have
+
+- How can the agent find old information more cleverly, for example with embeddings?
+- What happens to the database if two people use the app at once?
+- How do I stop the agent from saving wrong facts about me?

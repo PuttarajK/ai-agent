@@ -1,4 +1,4 @@
-# Chat llop that uses the agent
+# Chat loop that uses the agent
 from google.genai import types
 
 import config
