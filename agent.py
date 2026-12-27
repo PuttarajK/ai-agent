@@ -4,6 +4,7 @@ import time
 from google.genai import types
 
 import config
+import memory
 from llm import client
 from tools import TOOL_LIST, TOOL_REGISTRY
 from logger import get_logger
@@ -43,9 +44,59 @@ def trim_history(history, limit):
         history = history[1:]
     return history
 
+def transcript(contents):
+    """Turn messages into plain text,  for summarizing."""
+    lines = []
+    for content in contents:
+        for part in content.parts or []:
+            if part.text:
+                who = "User" if content.role == "user" else "Assistant"
+                lines.append(f"{who}: {part.text}")
+            elif part.function_call:
+                lines.append(f"[tool call] {part.function_call.name}")
+            elif part.function_response:
+                lines.append(f"[tool result] {str(part.function_response.response)[:200]}")
+    return "\n".join(lines)
+
+def compact_history(history):
+    """When the chat is long, replace old messages with a short summary."""
+    if len(history) <= config.SUMMARY_TRIGGER:
+        return history
+
+    cut = len(history) - config.KEEP_RECENT
+    while cut < len(history) and not is_user_text(history[cut]):
+        cut += 1
+    if cut <= 0 or cut >= len(history):
+        return history
+
+    prompt = (
+        "Summarize this conversation in  at most 6 short bullet points."
+        "Keep names, decisions, file names and numbers.\n\n" + transcript(history[:cut])
+    )
+    try:
+        response = client.models.generate_content(model=config.MODEL, contents=prompt)
+        summary = (response.text or "").strip()
+    except Exception:
+        return history
+    if not summary:
+        return history
+
+    intro = types.Content(
+        role = "user",
+        parts = [types.Part(text="Summary of our earlier conversation:\n" + summary)],
+    )
+    reply = types.Content(
+        role = "model", parts=[types.Part(text="Understood. I will use this ummary.")]
+    )
+    return [intro, reply] + history[cut:]
+    
 def make_settings(plan=None):
-    """Build the model settings. A plan, if any, is added to the instructions."""
+    """Build the model settings. instructions, known facts, and the plan."""
     instruction = config.SYSTEM_PROMPT
+    facts = memory.list_facts()
+    if facts: 
+        instruction += "\n\nKnown facts about the user (from earlier chats):\n"
+        instruction += "\n".join("- " + fact for fact in facts)
     if plan:
         instruction += (
             "\n\nPlan for this request (follow it, but adjust if a tool fails):\n" + plan

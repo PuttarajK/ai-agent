@@ -3,7 +3,7 @@ from google.genai import types
 
 import config
 import memory
-from agent import run_agent, trim_history
+from agent import compact_history, run_agent, trim_history
 
 def choose_session():
     """Ask whether to continue the last chat. Returns (session_id, history)."""
@@ -35,6 +35,7 @@ while True:
         memory.rename_session(session_id, user_input[:40])
         title_is_set = True
 
+    history = compact_history(history)
     checkpoint = len(history)
     history.append(types.Content(role="user", parts=[types.Part(text=user_input)]))
 

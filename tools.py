@@ -140,11 +140,18 @@ def list_notes() -> str:
         return "You have no notes yet."
     return "\n".join(f"{n['id']}. {n['text']} ({n['created_at']})" for n in notes)
 
+def remember_fact(fact: str) -> str:
+    """SAves one short lasting fact the user stated about themselves, such as their name, goals or preferences, for future chats."""
+    fact = fact.strip()
+    if not fact or len(fact) > 200:
+        return "Error: a fact must be 1 to 200 characters"
+    memory.add_fact(fact)
+    return "Saved."
 
 # Every tool the model may use
 TOOL_LIST = [
     get_time, calculator, read_file, write_file, web_search,
-    get_weather, add_note, list_notes,
+    get_weather, add_note, list_notes, remember_fact,
     ]
 
 # Name -> function, so my code can find a tool the model asks for

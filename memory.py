@@ -120,3 +120,21 @@ def list_notes(limit=20):
     ).fetchall()
     conn.close()
     return [dict(row) for row in rows]
+
+def add_fact(text):
+    """Save a lasting fact. Duplicates are ignored."""
+    conn = _connect()
+    exists = conn.execute("SELECT 1 FROM facts WHERE text = ?", (text,)).fetchone()
+    if not exists:
+        conn.execute("INSERT INTO facts (text, created_at) VALUES (?, ?)", (text, _now()))
+        conn.commit()
+    conn.close()
+
+def list_facts(limit=20):
+    """Thw newest facts, as alist of text."""
+    conn = _connect()
+    rows = conn.execute(
+        "SELECT text FROM facts ORDER BY id DESC LIMIT ?", (limit,)
+    ).fetchall()
+    conn.close()
+    return [row["text"] for row in rows]
