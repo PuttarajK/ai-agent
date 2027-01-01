@@ -4,6 +4,7 @@ import operator
 import json
 import urllib.parse
 import urllib.request
+import config
 
 import memory
 
@@ -14,6 +15,7 @@ from ddgs import DDGS
 # Files are only allowed inside this folder
 WORKSPACE = Path(__file__).parent / "workspace"
 WORKSPACE.mkdir(exist_ok=True)
+ALLOWED_EXTENSIONS = {".txt", ".md", ".json", ".csv"}
 
 _OPERATORS = {
     ast.Add: operator.add,
@@ -70,9 +72,13 @@ def read_file(filename: str) -> str:
         return f"Error: {error}"
 
 def write_file(filename: str, content: str) -> str:
-    """Writes text to a file in the workspace folder, replacing old content."""
+    """Writes text to a .txt, .md, .json or .csv file in the workspace folder, replacing old content."""
     try:
         path = _safe_path(filename)
+        if path.suffix.lower() not in ALLOWED_EXTENSIONS:
+            return "Error: only .txt, .md, .json and .csv files are allowed"
+        if len(content) > config.MAX_FILE_CHARS:
+            return f"Error: content too long (limit {config.MAX_FILE_CHARS} characters)"
         path.write_text(content, encoding="utf-8")
         return f"Saved {len(content)} characters to {filename}"
     except Exception as error:

@@ -210,3 +210,17 @@ def run_agent(history, on_step=None):
     logger.warning(message)
     history.append(types.Content(role="model", parts=[types.Part(text=message)]))
     return message
+
+def friendly_error(error):
+    """A safe, readable message for the user. The real error goes to the log."""
+    logger.error("Request failed: %s", error)
+    text = str(error)
+    if "429" in text or "RESOURCE_EXHAUSTED" in text:
+        return "The free usage limit was reached. Please wait a few minutes and try again."
+    if "404" in text:
+        return "The AI model is no longer available. The owner needs to update it."
+    if "401" in text or "403" in text or "PERMISSION_DENIED" in text:
+        return "The API key was rejected. Please check the key."
+    if "getaddrinfo" in text or "ConnectError" in text:
+        return "No internet connection. Please check your network."
+    return "Something went wrong. Please try again."

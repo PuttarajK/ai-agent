@@ -3,7 +3,7 @@ from google.genai import types
 
 import config
 import memory
-from agent import compact_history, run_agent, trim_history
+from agent import compact_history, friendly_error, run_agent, trim_history
 
 def choose_session():
     """Ask whether to continue the last chat. Returns (session_id, history)."""
@@ -31,6 +31,10 @@ while True:
     if not user_input:
         continue
 
+    if len(user_input) > config.MAX_INPUT_CHARS:
+        print(f"Message too long (limit {config.MAX_INPUT_CHARS} characters).")
+        continue
+
     if not title_is_set:
         memory.rename_session(session_id, user_input[:40])
         title_is_set = True
@@ -45,8 +49,7 @@ while True:
         for content in history[checkpoint:]:
             memory.save_message(session_id, content)
     except Exception as error:
-        print("Something went wrong while running the agent.")
-        print("Details: ",error)
+        print("AI: ", friendly_error(error))
         del history[checkpoint:]
 
     history = trim_history(history, config.MAX_MESSAGES)

@@ -10,7 +10,7 @@ def test_calculator_rejects_code():
     assert tools.calculator("__import__('os')").startswith("Error")
 
 def test_calculator_rejects_huge_power():
-    assert tools.calculator("9 ** 999").startswith("Error")
+    assert tools.calculator("10 ** 999").startswith("Error")
 
 def test_write_then_read_file(tmp_path, monkeypatch):
     monkeypatch.setattr(tools, "WORKSPACE", tmp_path)
@@ -59,3 +59,11 @@ def test_weather_formats_result(monkeypatch):
     monkeypatch.setattr(tools, "_get_json", fake_json)
     result = tools.get_weather("Pune")
     assert "Pune" in result and "28.0" in result
+
+def test_write_rejects_bad_extensions(tmp_path, monkeypatch):
+    monkeypatch.setattr(tools, "WORKSPACE", tmp_path)
+    assert tools.write_file("run.py", "print(1)").startswith("Error")
+
+def test_write_rejects_huge_content(tmp_path, monkeypatch):
+    monkeypatch.setattr(tools, "WORKSPACE", tmp_path)
+    assert tools.write_file("big.txt", "x" * 30000).startswith("Error")

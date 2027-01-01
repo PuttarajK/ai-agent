@@ -1,6 +1,6 @@
 from google.genai import types
 
-from agent import is_user_text, run_tool, trim_history
+from agent import is_user_text, friendly_error, run_tool, trim_history
 
 def user(text):
     return types.Content(role="user", parts=[types.Part(text=text)])
@@ -34,3 +34,8 @@ def test_trim_skips_tool_result_st_start():
     history = [tool_result(), model("x"), user("hi")]
     trimmed = trim_history(history, 3)
     assert trimmed[0].parts[0].text == "hi"
+
+def test_friendly_error_hides_details():
+    message = friendly_error(Exception("429 RESOURCE_EXHAUSTED secret details"))
+    assert "secret" not in message
+    assert "limit" in message

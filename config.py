@@ -20,5 +20,8 @@ PLANNING = True
 MAX_CALLS_PER_STEP = 4
 SUMMARY_TRIGGER = 24
 KEEP_RECENT = 10
+MAX_INPUT_CHARS = 2000
+MAX_FILE_CHARS = 20000
+
 if not API_KEY:
     raise SystemExit("API key missing. Check your .env file.")
