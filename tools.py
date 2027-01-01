@@ -32,7 +32,7 @@ def _eval_node(node):
         left = _eval_node(node.left)
         right = _eval_node(node.right)
         if isinstance(node.op, ast.Pow) and abs(right) > 100:
-            raise ValueError("expoent too large")
+            raise ValueError("exponent too large")
         return _OPERATORS[type(node.op)](left, right)
     if isinstance(node, ast.UnaryOp) and type(node.op) in _OPERATORS:
         return _OPERATORS [type(node.op)](_eval_node(node.operand))

@@ -143,3 +143,9 @@ Get-Content agent.log -Tail 30                      |The log shows users, plans,
 - How can the agent find old information more cleverly, for example with embeddings?
 - What happens to the database if two people use the app at once?
 - How do I stop the agent from saving wrong facts about me?
+
+## Breaking a test on purpose
+- I changed the exponent limit from 100 to 100000.
+- test_calculator_rejects_huge_power failed and showed the exact assert that broke.
+- I changed it back and all tests passed.
+- Lesson: tests protect my safety rules when I change code later.
