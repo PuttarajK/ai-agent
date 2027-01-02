@@ -1,36 +1,42 @@
 # AI Agent
 
-A Python AI agent built from scratch (no LangChain) with a chat loop, conversation memory, and tool calling. Work in progress.
+A Python AI agent built from scratch (no LangChain) using the Gemini API. It plans , uses tools, remembers past chats, and has a web interface.
 
-## Status
+![DEMO](docs/demo.gif.mp4)
 
-- Week 1 done: setup, Gemini API csll, chat loop, memory, code split into modules
-- Week 2 done: tools and the agent loop
-- Week 3 Next: Saving memory in a database, planning and logging.
+## What it can do
 
-## Features
-
-- Chat in the terminal with conversation memory
-- Five tools the agent can use on its own:
-    - **get_time**: current date and time
-    - **calculator**: exact math (+ - * / and powers)
-    - **read_file**: read a text file from the workspace folder
-    - **write_file**: save a text to a file in the workspace folder
-    - **web_search**: search to finish one request
+- Plans multi-step tasks before acting 
+- Uses tools: calculator, web search, weather, read/write files
+- Chains several tools to finish one request
+- Remembers chats after a restart (SQLite)
+- Saves lasting facts about the user and summaries long chats
+- Shows every tool call in the web interface
+- Logs every plan, tool call, result and error 
 
 ## How it works
 
-1. The model reads the conversation and may ask for a tool, but it never runs anything itself.
-2. My code checks the request, runs the tool, and sends the result back to the model.
-3. This repeats until the model gives a final answer, or until a step limit is reached.
+'''mermaid
+flowchart TD
+    U[User message] ---> P[Planner]
+    P --> M[Model with tools]
+    M -->|asks for a tool| T[Tool runner]
+    T -->|result| M
+    M -->|final answer| A[Answer to user]
+    A --> DB[(SQLite memory)]
+    DB --> M
+'''
+
+The model never runs anything itself. It asks for a tool, my code checks the request and runs it, and the result goes back to the model. The loop repeats until the model gives a final answer or the step limit is reached.
 
 ## Safety
 
-- File tools only work inside the 'workspace' folder, so the agent cannot read files like '.env'
-- The calculator never uses 'eval', so it cannot run code
-- Tool errors are sent back to the model as text, so one failure does not crash the program
-- A step limit stops endless loops
-- The API key lives in '.env', which is never commited
+- File tools only work inside the 'workspace' folder, with allowed extensions and a size limit
+- The calculator never uses 'eval'
+- Tool errors are sent back to the model as text
+- A step limit and a tool-call limit stop endless loops
+- Input length limits, and error messages that do not leak details
+- API keys live in '.env', which is never commited
 
 ## Example prompts
 
@@ -40,15 +46,17 @@ A Python AI agent built from scratch (no LangChain) with a chat loop, conversati
 
 ## Project Structure
 
-    main.py         chat loop in the terminal
-    agent.py        the agent loop: ask the model, run tools, repeat
-    tools.py        the tools and the tool registry
-    llm.py          connection to Gemini
-    config.py       settings (API key, model, limits)
-    tool_test.py    experiment: which tool does the model ask for?
-    Notes.md        my learning notes
+    app.py          Streamlit web interface
+    main.py         terminal chat
+    agent.py        planning and the agent loop
+    tools.py        tool functions
+    memory.py       SQLite: chats, notes, facts
+    llm.py          Gemini client
+    config.py       settings 
+    logger.py       logging
+    tests/          pytest tests
 
-## Run it
+## Run it locally
 
     git clone https://github.com/PuttarajK/ai-agent.git
     cd ai-agent
@@ -56,19 +64,31 @@ A Python AI agent built from scratch (no LangChain) with a chat loop, conversati
     venv\Scripts\activate
     pip install -r requirements.txt
 
-Create a file named '.env' in the project folder with one line:
+Create a '.env' file with 'API_KEY=your -gemini-api-key', then:
 
-    API_KEY=your-gemini-api-key
+    streamlit run app.py        (web)
+    python main.py              (terminal)
+    python -m pytest            (tests)
 
-Then start the agent: 
+    ## Example prompts
 
-    python main.py
+    - "What is the weather in Mumbai? Save a note with the temperature/"
+    - "Web search for the latest Python version and save a short summary to python.txt." 
+    - "What is 1234 * 5678?"
 
-Type 'quit' or 'exit' to stop.
+## Tech stack
+
+Python, Gemini API (google.genai), SQLite, Streamlit, pytest, logging
 
 ## Limitations
 
-- Frre API limits can slow or stop responses
+- Free API limits can slow or stop responses
 - Web search uses an unofficial package and can be rate-limited
-- Memory is lost when the program closes (a database comes in week 3)
+- The planner adds one extra model call per request
+
+## Future ideas
+
+- Streaming answers
+- More tools (email, calender)
+- User accounts for the web app
 
