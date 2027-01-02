@@ -62,7 +62,7 @@ The model never runs anything itself. It asks for a tool, my code checks the req
     cd ai-agent
     python -m venv venv
     venv\Scripts\activate
-    pip install -r requirements.txt
+    pip install -r requirements-dev.txt
 
 Create a '.env' file with 'API_KEY=your -gemini-api-key', then:
 

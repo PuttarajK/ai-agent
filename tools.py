@@ -155,10 +155,13 @@ def remember_fact(fact: str) -> str:
     return "Saved."
 
 # Every tool the model may use
-TOOL_LIST = [
+ALL_TOOLS = [
     get_time, calculator, read_file, write_file, web_search,
     get_weather, add_note, list_notes, remember_fact,
     ]
 
+SAFE_TOOLS = [get_time, calculator, web_search, get_weather]
+
+TOOL_LIST = SAFE_TOOLS if config.DEMO_MODE else ALL_TOOLS
 # Name -> function, so my code can find a tool the model asks for
 TOOL_REGISTRY = {func.__name__: func for func in TOOL_LIST}

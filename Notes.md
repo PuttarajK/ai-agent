@@ -149,3 +149,4 @@ Get-Content agent.log -Tail 30                      |The log shows users, plans,
 - test_calculator_rejects_huge_power failed and showed the exact assert that broke.
 - I changed it back and all tests passed.
 - Lesson: tests protect my safety rules when I change code later.
+

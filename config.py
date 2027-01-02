@@ -24,4 +24,13 @@ MAX_INPUT_CHARS = 2000
 MAX_FILE_CHARS = 20000
 
 if not API_KEY:
+    try:
+        import streamlit as st
+        API_KEY = st.secrets.get("API_KEY")
+    except Exception:
+        pass
+    
+DEMO_MODE = os.getenv("DEMO_MODE") == "1"
+MAX_DEMO_MESSAGES = 15
+if not API_KEY:
     raise SystemExit("API key missing. Check your .env file.")

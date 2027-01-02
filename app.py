@@ -4,10 +4,16 @@ from google.genai import types
 
 import config 
 import memory
-from agent import compact_history, run_agent, trim_history
+from agent import compact_history, friendly_error, run_agent, trim_history
 
 st.set_page_config(page_title="AI Agent", page_icon="🤖")
 st.title("🤖 Ai Agent")
+
+if config.DEMO_MODE:
+    st.info(
+        "Demo mode: chats are not saved, and only safe tools are available"
+        f"(time, calculator, web search). Limit:  {config.MAX_DEMO_MESSAGES} messages."
+    )
 
 def new_chat():
     st.session_state.session_id = None
@@ -37,6 +43,7 @@ def render_content(content):
 
 if "history" not in st.session_state:
     new_chat()
+    st.session_state.count = 0
 
 # Sidebar: new chat and past chats
 with st.sidebar:
@@ -44,10 +51,11 @@ with st.sidebar:
     if st.button("➕ New chat"):
         new_chat()
         st.rerun()
-    for item in memory.list_sessions()[:15]:
-        if st.button(item["title"], key=f"chat_{item['id']}"):
-            open_chat(item["id"])
-            st.rerun()
+    if not config.DEMO_MODE:
+        for item in memory.list_sessions()[:15]:
+            if st.button(item["title"], key=f"chat_{item['id']}"):
+                open_chat(item["id"])
+                st.rerun()
 
 # Show the current chat
 for content in st.session_state.history:
@@ -56,9 +64,17 @@ for content in st.session_state.history:
 # Handle a new message
 prompt = st.chat_input("Ask the agent something...")
 if prompt:
-    history = compact_history(st.session_state.history)
+    if len(prompt) > config.MAX_INPUT_CHARS:
+        st.warning(f"Messages too long (limit {config.MAX_INPUT_CHARS} characters).")
+        st.stop()
+    if config.DEMO_MODE and st.session_state.count >= config.MAX_DEMO_MESSAGES:
+        st.warning("Demo limit reached. Run the project locally to use it without limits.")
+        st.stop()
+    st.session_state.count += 1
 
-    if st.session_state.session_id is None:
+    history = compact_history(st.session_state.history)
+    
+    if not config.DEMO_MODE and st.session_state.session_id is None:
         st.session_state.session_id = memory.create_session(prompt[:40])
     session_id = st.session_state.session_id
 
@@ -79,16 +95,15 @@ if prompt:
         with st.spinner("Thinking..."):
             try:
                 answer = run_agent(history, on_step=on_step)
-                for content in history[checkpoint:]:
-                    memory.save_message(session_id, content)
+                if not config.DEMO_MODE:
+                    for content in history[checkpoint:]:
+                        memory.save_message(session_id, content)
             except Exception as error:
                 answer = f"Something went wrong: {error}"
                 del history[checkpoint:]
         st.write(answer)
 
     st.session_state.history = trim_history(history, config.MAX_MESSAGES)
-
-
 
 
 
